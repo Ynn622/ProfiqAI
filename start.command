@@ -1,14 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
-script_dir="$(cd -- "$(dirname -- "$0")" && pwd -P)"
-if [[ -f "$script_dir/package.json" ]]; then
-    frontend_dir="$script_dir"
-else
-    frontend_dir="$script_dir/frontend"
-fi
-backend_dir="$frontend_dir/backend"
-venv_dir="$frontend_dir/.venv"
+project_dir="$(cd -- "$(dirname -- "$0")" && pwd -P)"
+frontend_dir="$project_dir/frontend"
+backend_dir="$project_dir/backend"
+venv_dir="$project_dir/.venv"
 frontend_url="http://localhost:5173"
 backend_url="http://127.0.0.1:7860"
 
@@ -47,6 +43,8 @@ elif [[ -x "$backend_dir/.venv/bin/python" ]]; then
     python_bin="$backend_dir/.venv/bin/python"
 elif [[ -x "$venv_dir/bin/python" ]]; then
     python_bin="$venv_dir/bin/python"
+elif [[ -x "$frontend_dir/.venv/bin/python" ]]; then
+    python_bin="$frontend_dir/.venv/bin/python"
 fi
 
 if ! "$python_bin" - "$backend_dir/requirements.txt" <<'PY'

@@ -70,6 +70,15 @@
 
 ## 📁 專案結構
 
+```text
+ProfiqAI/
+├── frontend/        # Vue 網站
+├── backend/         # FastAPI 服務
+├── supabase/        # 資料庫結構
+├── .github/         # 部署流程
+└── start.command    # 本機一鍵啟動
+```
+
 ```
 frontend/
 ├── public/             # 靜態資源
@@ -136,9 +145,14 @@ frontend/
 
 在 `ProfiqAI` 倉庫根目錄執行 `./start.command`，或在 macOS 雙擊該檔。前端使用 `http://localhost:5173`，後端使用 `http://127.0.0.1:7860`。終端機內可用 Ctrl+R 重啟前後端，或用 Ctrl+C 關閉。
 
-前後端的環境變數分別依照根目錄與 `backend/` 的 `.env.example` 設定。Supabase 的聊天資料表結構位於 `supabase/chat_schema.sql`。
+前後端的環境變數分別依照 `frontend/.env.example` 與 `backend/.env.example` 設定。Supabase 的聊天資料表結構位於 `supabase/chat_schema.sql`。
 
-GitHub Pages 從倉庫根目錄建置前端。後端部署流程只打包 `backend/`，使用這個 GitHub 倉庫的 `HF_TOKEN` 和 `HF_SPACE_ID` secrets 更新既有的 Hugging Face Space。
+### 部署
+
+兩個 workflow 都可在 GitHub Actions 手動執行。推送到 `main` 時，只會觸發有變更的服務。
+
+- `deploy-frontend.yml` 從 `frontend/` 建置並發布到 GitHub Pages。Pages 的來源設為 GitHub Actions，並在倉庫設定 `VITE_SUPABASE_URL` 和 `VITE_SUPABASE_ANON_KEY`。
+- `deploy-backend.yml` 打包 `backend/` 發布到既有的 Hugging Face Space。請在同一個 GitHub 倉庫設定 `HF_TOKEN` 和 `HF_SPACE_ID`。
 
 ### 線上使用
 1. **開啟網站**：訪問 [投資智聊 AI](https://investchat.net)
