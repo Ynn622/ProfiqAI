@@ -1,0 +1,54 @@
+name: Deploy backend to Hugging Face Spaces
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/deploy-backend.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-backend
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish backend files
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: ${{ secrets.HF_SPACE_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$HF_TOKEN" || -z "$HF_SPACE_ID" ]]; then
+            echo 'Configure HF_TOKEN and HF_SPACE_ID in the ProfiqAI repository secrets.' >&2
+            exit 1
+          fi
+
+          backend_archive="$RUNNER_TEMP/profiqai-backend.tar"
+          git archive --format=tar --output="$backend_archive" HEAD:backend
+
+          space_dir="$(mktemp -d)"
+          askpass="$(mktemp)"
+          trap 'rm -f "$askpass"' EXIT
+          printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$HF_TOKEN"' > "$askpass"
+          chmod u+x "$askpass"
+          export GIT_ASKPASS="$askpass"
+          export GIT_TERMINAL_PROMPT=0
+
+          git clone --single-branch --branch main "https://user@huggingface.co/spaces/$HF_SPACE_ID" "$space_dir"
+          cd "$space_dir"
+          git rm -rq --ignore-unmatch -- .
+          tar -xf "$backend_archive"
+          cp README_HF.md README.md
+          git add --all
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name='GitHub Actions' -c user.email='actions@github.com' commit -m "Deploy backend from $GITHUB_SHA"
+          git push origin HEAD:main

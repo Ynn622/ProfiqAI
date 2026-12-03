@@ -2,12 +2,13 @@
 set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "$0")" && pwd -P)"
-project_dir="$script_dir"
 if [[ -f "$script_dir/package.json" ]]; then
-    project_dir="$(cd -- "$script_dir/.." && pwd -P)"
+    frontend_dir="$script_dir"
+else
+    frontend_dir="$script_dir/frontend"
 fi
-frontend_dir="$project_dir/frontend"
-backend_dir="$project_dir/backend"
+backend_dir="$frontend_dir/backend"
+venv_dir="$frontend_dir/.venv"
 frontend_url="http://localhost:5173"
 backend_url="http://127.0.0.1:7860"
 
@@ -20,7 +21,7 @@ fail() {
 }
 
 [[ -f "$frontend_dir/package.json" && -f "$backend_dir/app.py" ]] ||
-    fail '請將 frontend 和 backend 放在同一個專案目錄下。'
+    fail '找不到前端或 backend/。請從完整的 ProfiqAI 倉庫啟動。'
 
 for tool in node npm python3 curl; do
     command -v "$tool" >/dev/null || fail "找不到 $tool，請先安裝再執行。"
@@ -44,8 +45,8 @@ if [[ -n "${VIRTUAL_ENV:-}" && -x "$VIRTUAL_ENV/bin/python" ]]; then
     python_bin="$VIRTUAL_ENV/bin/python"
 elif [[ -x "$backend_dir/.venv/bin/python" ]]; then
     python_bin="$backend_dir/.venv/bin/python"
-elif [[ -x "$project_dir/.venv/bin/python" ]]; then
-    python_bin="$project_dir/.venv/bin/python"
+elif [[ -x "$venv_dir/bin/python" ]]; then
+    python_bin="$venv_dir/bin/python"
 fi
 
 if ! "$python_bin" - "$backend_dir/requirements.txt" <<'PY'
@@ -63,8 +64,8 @@ sys.exit(not all(normalize(name) in installed for name in required))
 PY
 then
     printf '正在安裝後端套件到專案的 .venv…\n'
-    "$python_bin" -m venv "$project_dir/.venv"
-    python_bin="$project_dir/.venv/bin/python"
+    "$python_bin" -m venv "$venv_dir"
+    python_bin="$venv_dir/bin/python"
     "$python_bin" -m pip install -r "$backend_dir/requirements.txt"
 fi
 

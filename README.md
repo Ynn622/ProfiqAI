@@ -132,6 +132,14 @@ frontend/
 
 ## 🚀 快速開始
 
+### 本機開發
+
+在 `ProfiqAI` 倉庫根目錄執行 `./start.command`，或在 macOS 雙擊該檔。前端使用 `http://localhost:5173`，後端使用 `http://127.0.0.1:7860`。終端機內可用 Ctrl+R 重啟前後端，或用 Ctrl+C 關閉。
+
+前後端的環境變數分別依照根目錄與 `backend/` 的 `.env.example` 設定。Supabase 的聊天資料表結構位於 `supabase/chat_schema.sql`。
+
+GitHub Pages 從倉庫根目錄建置前端。後端部署流程只打包 `backend/`，使用這個 GitHub 倉庫的 `HF_TOKEN` 和 `HF_SPACE_ID` secrets 更新既有的 Hugging Face Space。
+
 ### 線上使用
 1. **開啟網站**：訪問 [投資智聊 AI](https://investchat.net)
 2. **註冊/登入**：建立帳號或使用訪客模式
