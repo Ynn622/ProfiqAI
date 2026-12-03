@@ -5,7 +5,6 @@ import {
   signInWithEmail,
   signUpWithEmail,
   signOut,
-  getCurrentUser,
   getSession,
   onAuthStateChange,
   resetPassword,
@@ -20,11 +19,10 @@ import {
 
 // 用戶狀態
 const user = ref(null)
-const isLoading = ref(true)
+const isLoading = ref(false)
 const error = ref(null)
 const shouldOpenLoginPanel = ref(false) // 控制是否開啟登入面板
 let initPromise = null
-let authStateSubscribed = false
 
 // 計算屬性
 const isLoggedIn = computed(() => user.value !== null)
@@ -57,28 +55,20 @@ export async function initAuthStore() {
 
     try {
       // 先嘗試從本地恢復 Session（避免重整後短暫變成未登入）
-      const { session } = await getSession()
+      const { session, error: sessionError } = await getSession()
+      error.value = sessionError
       user.value = session?.user || null
 
-      // 如果還沒有 user，再呼叫 getCurrentUser 做一次確認
-      if (!user.value) {
-        const { user: currentUser } = await getCurrentUser()
-        user.value = currentUser
-      }
+      onAuthStateChange((_event, session) => {
+        user.value = session?.user || null
+        if (session && error.value?.name === 'AuthRetryableFetchError') {
+          error.value = null
+        }
+      })
     } catch (err) {
-      console.error('初始化 Auth Store 失敗:', err)
       error.value = err
     } finally {
       isLoading.value = false
-    }
-
-    // 僅註冊一次狀態監聽
-    if (!authStateSubscribed) {
-      onAuthStateChange((event, session) => {
-        console.log('Auth 狀態變化:', event)
-        user.value = session?.user || null
-      })
-      authStateSubscribed = true
     }
   })()
 
@@ -119,6 +109,7 @@ export async function handleFacebookLogin() {
  * Email 登入
  */
 export async function handleEmailLogin(email, password) {
+  await initAuthStore()
   error.value = null
   isLoading.value = true
   
@@ -139,6 +130,7 @@ export async function handleEmailLogin(email, password) {
  * Email 註冊
  */
 export async function handleEmailSignUp(email, password, metadata = {}) {
+  await initAuthStore()
   error.value = null
   isLoading.value = true
   

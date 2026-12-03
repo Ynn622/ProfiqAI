@@ -110,7 +110,7 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { callAPI, API_BASE_URL } from '@/utils/apiConfig.js';
 import { processMarkdown } from '@/utils/markdownParser.js';
 import { useAuthStore } from '@/utils/authStore.js';
-import { supabase } from '@/utils/supabase.js';
+import { getSupabaseAuth } from '@/utils/supabase.js';
 
 const GREETING = '嗨～我是**智聊機器人**，您的 AI 投資夥伴。今天有想討論的股市問題嗎？';
 
@@ -658,12 +658,12 @@ async function requestHeaders(forceRefresh = false) {
 async function getAccessToken(forceRefresh = false) {
     // 取得 Supabase access token；必要時主動 refresh，避免送出過期 token。
     if (forceRefresh) {
-        const { data, error } = await supabase.auth.refreshSession();
+        const { data, error } = await getSupabaseAuth().refreshSession();
         if (error) throw error;
         return data.session?.access_token || '';
     }
 
-    const { data, error } = await supabase.auth.getSession();
+    const { data, error } = await getSupabaseAuth().getSession();
     if (error) throw error;
 
     const session = data.session;
@@ -671,7 +671,7 @@ async function getAccessToken(forceRefresh = false) {
         return session.access_token;
     }
 
-    const refreshed = await supabase.auth.refreshSession();
+    const refreshed = await getSupabaseAuth().refreshSession();
     if (refreshed.error) throw refreshed.error;
     return refreshed.data.session?.access_token || '';
 }

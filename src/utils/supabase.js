@@ -1,18 +1,20 @@
 import { createClient } from '@supabase/supabase-js'
 
-// Supabase 配置
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+let client
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.error('缺少 Supabase 環境變數！請在 .env 檔案中設定 VITE_SUPABASE_URL 和 VITE_SUPABASE_ANON_KEY')
+export function hasStoredSession() {
+  try {
+    // 沿用 SDK 的儲存鍵，讓現有登入紀錄可以繼續使用。
+    const projectRef = new URL(supabaseUrl).hostname.split('.')[0]
+    return Boolean(localStorage.getItem(`sb-${projectRef}-auth-token`))
+  } catch {
+    return false
+  }
 }
 
-// 建立 Supabase 客戶端
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: true
-  }
-})
+export function getSupabaseAuth() {
+  client ??= createClient(supabaseUrl, supabaseAnonKey)
+  return client.auth
+}

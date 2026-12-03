@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+import { getSupabaseAuth } from './supabase'
 
 /**
  * Supabase Auth 服務
@@ -11,7 +11,7 @@ import { supabase } from './supabase'
  */
 export async function signInWithGoogle() {
   try {
-    const { data, error } = await supabase.auth.signInWithOAuth({
+    const { data, error } = await getSupabaseAuth().signInWithOAuth({
       provider: 'google',
       options: {
         redirectTo: `${window.location.origin}/auth/callback`,
@@ -36,7 +36,7 @@ export async function signInWithGoogle() {
  */
 export async function signInWithFacebook() {
   try {
-    const { data, error } = await supabase.auth.signInWithOAuth({
+    const { data, error } = await getSupabaseAuth().signInWithOAuth({
       provider: 'facebook',
       options: {
         redirectTo: `${window.location.origin}/auth/callback`
@@ -59,7 +59,7 @@ export async function signInWithFacebook() {
  */
 export async function signInWithEmail(email, password) {
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await getSupabaseAuth().signInWithPassword({
       email,
       password
     })
@@ -81,7 +81,7 @@ export async function signInWithEmail(email, password) {
  */
 export async function signUpWithEmail(email, password, metadata = {}) {
   try {
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await getSupabaseAuth().signUp({
       email,
       password,
       options: {
@@ -104,7 +104,7 @@ export async function signUpWithEmail(email, password, metadata = {}) {
  */
 export async function signOut() {
   try {
-    const { error } = await supabase.auth.signOut()
+    const { error } = await getSupabaseAuth().signOut()
     if (error) throw error
     return { error: null }
   } catch (error) {
@@ -119,7 +119,7 @@ export async function signOut() {
  */
 export async function getCurrentUser() {
   try {
-    const { data: { user }, error } = await supabase.auth.getUser()
+    const { data: { user }, error } = await getSupabaseAuth().getUser()
     if (error) {
       // AuthSessionMissingError 表示未登入,這是正常狀態,不需要記錄錯誤
       if (error.name === 'AuthSessionMissingError') {
@@ -143,7 +143,7 @@ export async function getCurrentUser() {
  */
 export async function getSession() {
   try {
-    const { data: { session }, error } = await supabase.auth.getSession()
+    const { data: { session }, error } = await getSupabaseAuth().getSession()
     if (error) {
       // AuthSessionMissingError 表示未登入,這是正常狀態
       if (error.name === 'AuthSessionMissingError') {
@@ -153,11 +153,7 @@ export async function getSession() {
     }
     return { session, error: null }
   } catch (error) {
-    // 只記錄非預期的錯誤
-    if (error.name !== 'AuthSessionMissingError') {
-      console.error('獲取 Session 失敗:', error)
-    }
-    return { session: null, error: null }
+    return { session: null, error }
   }
 }
 
@@ -167,7 +163,7 @@ export async function getSession() {
  * @returns {Object} - 訂閱對象（可用於取消訂閱）
  */
 export function onAuthStateChange(callback) {
-  return supabase.auth.onAuthStateChange((event, session) => {
+  return getSupabaseAuth().onAuthStateChange((event, session) => {
     callback(event, session)
   })
 }
@@ -179,7 +175,7 @@ export function onAuthStateChange(callback) {
  */
 export async function resetPassword(email) {
   try {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    const { error } = await getSupabaseAuth().resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/auth/reset-password`
     })
     if (error) throw error
@@ -197,7 +193,7 @@ export async function resetPassword(email) {
  */
 export async function updatePassword(newPassword) {
   try {
-    const { error } = await supabase.auth.updateUser({
+    const { error } = await getSupabaseAuth().updateUser({
       password: newPassword
     })
     if (error) throw error
@@ -215,7 +211,7 @@ export async function updatePassword(newPassword) {
  */
 export async function updateUserProfile(updates) {
   try {
-    const { data, error } = await supabase.auth.updateUser({
+    const { data, error } = await getSupabaseAuth().updateUser({
       data: updates
     })
     if (error) throw error

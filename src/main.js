@@ -6,18 +6,20 @@ import router from './router'
 import Antd, { Segmented } from 'ant-design-vue'
 import "@/utils/logger"
 import { initAuthStore } from '@/utils/authStore'
+import { hasStoredSession } from '@/utils/supabase'
 
 const app = createApp(App)
 
 async function bootstrap() {
-  // 先初始化登入狀態,避免刷新的第一個路由判斷拿到空的 user
-  await initAuthStore()
-
   app.use(router)
   app.use(Antd)
 
   await router.isReady()
   app.mount('#app')
+
+  if (hasStoredSession() && router.currentRoute.value.name !== 'auth-callback') {
+    void initAuthStore()
+  }
   
   // 成功載入後清除重試計數器
   sessionStorage.removeItem('chunk-load-error-count')

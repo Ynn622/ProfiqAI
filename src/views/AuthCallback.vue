@@ -11,21 +11,22 @@
 <script setup>
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { supabase } from '@/utils/supabase'
+import { useAuthStore } from '@/utils/authStore'
 import { message } from 'ant-design-vue'
 
 const router = useRouter()
+const authStore = useAuthStore()
 
 onMounted(async () => {
   try {
     // 處理 OAuth 回調
-    const { data, error } = await supabase.auth.getSession()
+    await authStore.initAuthStore()
     
-    if (error) {
-      throw error
+    if (authStore.error.value) {
+      throw authStore.error.value
     }
     
-    if (data.session) {
+    if (authStore.isLoggedIn.value) {
       message.success('登入成功！')
       // 登入成功，導向首頁或之前的頁面
       const redirectTo = sessionStorage.getItem('redirectAfterLogin') || '/'

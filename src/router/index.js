@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import stockList from '../data/stockList.json'
 import { useAuthStore, initAuthStore } from '../utils/authStore'
+import { hasStoredSession } from '../utils/supabase'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -64,7 +65,7 @@ router.beforeEach(async (to, from, next) => {
   // 檢查是否需要登入驗證
   if (to.meta.requiresAuth) {
     const authStore = useAuthStore()
-    if (authStore.isLoading.value) {
+    if (!authStore.isLoggedIn.value && hasStoredSession()) {
       await initAuthStore()
     }
     if (!authStore.isLoggedIn.value) {
