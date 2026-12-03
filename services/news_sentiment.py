@@ -1,17 +1,29 @@
 import pandas as pd
-from transformers import BertTokenizer, BertForSequenceClassification
 import torch
 import gc
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from threading import Lock
 
 from util.logger import Log, Color
 from util.data_manager import DataManager
 from services.news_data import get_udn_news_summary, parse_article
 
-# 模型 (HuggingFace 路徑)
-model_name = "Ynn22/news_model"
-tokenizer = BertTokenizer.from_pretrained(model_name)
-model = BertForSequenceClassification.from_pretrained(model_name)
+_sentiment_model = None
+_model_lock = Lock()
+
+
+def _load_sentiment_model():
+    global _sentiment_model
+
+    with _model_lock:
+        if _sentiment_model is None:
+            from transformers import BertTokenizer, BertForSequenceClassification
+
+            model_name = "Ynn22/news_model"
+            tokenizer = BertTokenizer.from_pretrained(model_name)
+            model = BertForSequenceClassification.from_pretrained(model_name)
+            _sentiment_model = tokenizer, model
+        return _sentiment_model
 
 @torch.no_grad()
 def predict_sentiment(text: str) -> torch.Tensor:
@@ -22,6 +34,7 @@ def predict_sentiment(text: str) -> torch.Tensor:
     Returns:
         torch.Tensor: 三分類的機率分數 (正向, 中立, 負向)
     """
+    tokenizer, model = _load_sentiment_model()
     tokens = tokenizer(text, return_tensors="pt", truncation=False, padding=False)
     input_ids = tokens['input_ids'][0]
     num_tokens = len(input_ids)  #文本tokens數量

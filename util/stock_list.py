@@ -1,4 +1,5 @@
 from typing import Optional
+from threading import Lock
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup as bs
@@ -11,6 +12,7 @@ class StockList:
     TWSE_URL = "https://mopsfin.twse.com.tw/opendata/t187ap03_L.csv"
     TPEX_URL = "https://mopsfin.twse.com.tw/opendata/t187ap03_O.csv"
     _cache: Optional[pd.DataFrame] = None
+    _cache_lock = Lock()
 
     @staticmethod
     def _strip_suffix(stock_id: str) -> str:
@@ -51,15 +53,17 @@ class StockList:
     @classmethod
     def _ensure_cache(cls) -> pd.DataFrame:
         """第一次呼叫時下載並快取，之後直接使用記憶體中的 DataFrame。"""
-        if cls._cache is None:
-            cls._cache = cls._download()
-        return cls._cache
+        with cls._cache_lock:
+            if cls._cache is None:
+                cls._cache = cls._download()
+            return cls._cache
 
     @classmethod
     def refresh(cls) -> pd.DataFrame:
         """重新下載並覆寫快取。"""
-        cls._cache = cls._download()
-        return cls._cache
+        with cls._cache_lock:
+            cls._cache = cls._download()
+            return cls._cache
 
     @classmethod
     def get_all(cls) -> pd.DataFrame:
@@ -140,5 +144,3 @@ class StockList:
             Log(f"[StockList] Yahoo 查詢失敗: {e}，將使用本地快取查詢", color=Color.RED)
             stockID, stockName = cls.query(keyword)  # fallback 到本地快取查詢
         return stockID, stockName
-
-StockList._ensure_cache()  # 初始化快取
