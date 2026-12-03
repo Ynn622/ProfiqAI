@@ -1,0 +1,17 @@
+openai
+openai-agents
+yfinance
+beautifulsoup4
+lxml
+cloudscraper
+stockstats
+python-dotenv
+fastapi
+uvicorn[standard]
+python-multipart
+jieba
+supabase
+torch
+ta-lib
+huggingface_hub
+transformers
