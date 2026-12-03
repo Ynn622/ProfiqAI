@@ -99,11 +99,14 @@ trap 'exit 143' TERM
 trap 'exit 129' HUP
 
 start_services() {
+    # 將服務與終端機分到不同的行程群組，由腳本統一通知服務關閉。
+    set -m
     (
         cd "$backend_dir"
         exec "$python_bin" -m uvicorn app:app --host 127.0.0.1 --port 7860 --reload
     ) </dev/null &
     backend_pid=$!
+    disown -h "$backend_pid" 2>/dev/null || true
 
     (
         cd "$frontend_dir"
@@ -111,6 +114,8 @@ start_services() {
         exec node node_modules/vite/bin/vite.js --host localhost --port 5173 --strictPort
     ) </dev/null &
     frontend_pid=$!
+    disown -h "$frontend_pid" 2>/dev/null || true
+    set +m
 }
 
 monitor_services() {
