@@ -103,10 +103,12 @@ async function fetchWithCache(type, stockId, fetcher, normalizer, savePayload) {
   const requestPromise = (async () => {
     const response = await fetcher();
     const normalized = normalizer(response);
-    if (savePayload) {
-      savePayload(storageKey, normalized, response);
+    if (response?.data?.ai_insight_status !== 'quota_exhausted') {
+      if (savePayload) {
+        savePayload(storageKey, normalized, response);
+      }
+      memoryCache[type].set(storageKey, normalized);
     }
-    memoryCache[type].set(storageKey, normalized);
     return normalized;
   })().finally(() => {
     inFlightRequests[type].delete(storageKey);

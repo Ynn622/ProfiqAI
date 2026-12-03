@@ -149,6 +149,10 @@ class DataManager:
             score_date: 指定日期，若無則自動判斷
             direction: 方向性 (正負分數)
         """
+        # 避免臨時的額度提示成為當日快取，讓額度恢復後可以重新生成。
+        if data.get("ai_insight_status") == "quota_exhausted":
+            return None
+
         record_date = cls._resolve_score_date(score_type, score_date)
         key_fields = {
             "stock_id": cls._normalize_stock_id(stock_id),

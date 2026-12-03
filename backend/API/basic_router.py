@@ -16,7 +16,7 @@ def basic_score(stock_id: str):
     """
     取得指定股票「基本面」資訊。
     """
-    from services.ai_generate import ask_AI
+    from services.ai_generate import get_stock_ai_insight
     
     try:
         cached = DataManager.get_stock_score(stock_id, score_type="basic")
@@ -31,8 +31,7 @@ def basic_score(stock_id: str):
         for key in ['TotalScore']:
             data.pop(key, None)
         prompt = f"""以下是{stock_name}的基本面資料，請用繁體中文生成100字內快速摘要，去解釋評級:{data}"""
-        data['ai_insight'] = ask_AI(prompt)
-        payload_data['ai_insight'] = data['ai_insight']
+        payload_data.update(get_stock_ai_insight(prompt))
         DataManager.save_stock_score(
             stock_id=stock_id,
             data=payload_data,

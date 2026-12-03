@@ -41,17 +41,15 @@ def news_score(stock_id: str):
     取得指定股票「新聞」資料的情感分數。
     """
     from services.news_sentiment import total_news_sentiment
-    from services.ai_generate import ask_AI
+    from services.ai_generate import get_stock_ai_insight
     try:
         _, stock_name = StockList.query(stock_id)
         sentiment_scores = total_news_sentiment(stock_id, page=1)
         contents = sentiment_scores.get("contents", [])
         sentiment_scores.pop("contents", None)
-        ai_insight = None
         if contents:
             prompt = f"以下是{stock_name}近期新聞內文，請用繁體中文生成100字內快速摘要，不要重述原文，不描述基本面資訊，聚焦重點：\n{contents}"
-            ai_insight = ask_AI(prompt)
-            sentiment_scores["ai_insight"] = ai_insight
+            sentiment_scores.update(get_stock_ai_insight(prompt))
 
         DataManager.save_stock_score(
             stock_id=stock_id,

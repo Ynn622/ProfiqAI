@@ -16,7 +16,7 @@ def tech_score(stock_id: str):
     取得股票「技術面」指標資訊
     """
     from services.tech_data import calculate_technical_indicators
-    from services.ai_generate import ask_AI
+    from services.ai_generate import get_stock_ai_insight
     from util.score_utils import split_scores_by_sign
 
     try:
@@ -37,7 +37,7 @@ def tech_score(stock_id: str):
         history_payload = history_tech_df[:10]
         prompt = f"""以下是{stock_name}的技術面資料，請用繁體中文生成100字內快速摘要，去解釋評級與走勢:{ {'資料摘要': summary_dict, '近期走勢': history_payload} }"""
         summary["score_distribution"] = split_scores_by_sign(summary)
-        summary["ai_insight"] = ask_AI(prompt)
+        summary.update(get_stock_ai_insight(prompt))
         DataManager.save_stock_score(
             stock_id=stock_id,
             data=summary,
